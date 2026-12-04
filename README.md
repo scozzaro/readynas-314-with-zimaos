@@ -5,9 +5,13 @@ Before you try it, i **STRONGLY** encourage you to unmount your raid. It work we
 
 Please note that i have nothing to do with Netgear.
 
+## Credits & Origin
+
+This repository (`scozzaro/readynas-314-with-zimaos`) is forked from [psyrykh/readynas-rn314](https://github.com/psyrykh/readynas-rn314). Special thanks to **psyrykh** for creating and sharing the original kernel module and documentation for the Netgear ReadyNAS RN314.
+
 ## ZimaOS 1.8.1 Adaptation (Kernel 6.18.9)
 
-This fork (`scozzaro/readynas-314-with-zimaos`) includes source files, helper scripts, and configuration adapted for **Netgear ReadyNAS RN314** running **ZimaOS 1.8.1** with Linux kernel **6.18.9** and RAID 1 (`md127`):
+This fork includes source files, helper scripts, and configuration adapted for **Netgear ReadyNAS RN314** running **ZimaOS 1.8.1** with Linux kernel **6.18.9** and RAID 1 (`md127`):
 
 * **Source & build files (`src/`):** `Makefile`, `build_rn314.sh`, `buttons.c`, `buttons.h`, `config.h`, `context.h`, `gen_symvers.py`, `gen_symvers_run.py`, `lcd.c`, `lcd.h`, `led.c`, `led.h`, `module.c`, `zimaos-6.18.9.config`, and `rn314_zimaos_driver.zip`.
 * **Autostart & LCD IP updates:** `install_autostart.sh`, `rn314-lcd.service`, and `update_lcd_ip.sh` to load/manage the LCD driver and update IP status on ZimaOS.
