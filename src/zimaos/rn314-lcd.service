@@ -1,0 +1,12 @@
+[Unit]
+Description=ReadyNAS RN314 LCD IP Display
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/media/readynas/rn314_zimaos/rn314_zimaos/update_lcd_ip.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
