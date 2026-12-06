@@ -1,0 +1,47 @@
+TEST REPORT — preview 0.1.0 — 2026-12-06
+Physical evidence supplied by owner: all 3 extracted/current kernel hashes match
+SHA256 ec254c28067d829da827ac54be223b47534d6b2ac72ad1dea397706830e8eb90
+Size 15159488 bytes; Linux 6.18.9; both source partition images 25165824 bytes.
+Private reference comparison: reconstructed original 522-byte config matches supplied SHA256; render_config produced 670 bytes with exact SHA256 match to current Syslinux configuration. No reference config or device identifier included.
+New tool: local Python syntax / synthetic unit tests only; no physical USB write or boot test.
+
+test_backup_install_and_restore_mocked (test_bootkit.BootKitTests.test_backup_install_and_restore_mocked) ... ok
+test_bundle_integrity_and_tamper (test_bootkit.BootKitTests.test_bundle_integrity_and_tamper) ... ok
+test_failed_prepare_has_no_bundle (test_bootkit.BootKitTests.test_failed_prepare_has_no_bundle) ... ok
+test_kernel_signature (test_bootkit.BootKitTests.test_kernel_signature) ... ok
+test_patch_preserves_entries (test_bootkit.BootKitTests.test_patch_preserves_entries) ... ok
+test_reject_modified_and_invalid_config (test_bootkit.BootKitTests.test_reject_modified_and_invalid_config) ... ok
+test_same_filesystem_backup_rejected (test_bootkit.BootKitTests.test_same_filesystem_backup_rejected) ... ok
+test_wrong_device_or_uuid_rejected (test_bootkit.BootKitTests.test_wrong_device_or_uuid_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.056s
+
+OK
+Prepared: /tmp/tmpessqnrpz/bundle
+Kernel SHA256: e2076c5c8bb040673d57c02ab6bfb6234d806c7e2cd6b36de986867fcec05c00
+WARNING: kernel differs from tested build; hardware boot not validated for this build.
+No USB files or block devices were written.
+File backup verified: /tmp/tmpessqnrpz/backup
+Internal disk (read only): /dev/mock0
+This is NOT a complete raw image. Keep a separate offline full-device backup.
+Internal: /dev/mock0  serial=TEST
+External: /dev/mock1
+Slot A: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+CHECK ONLY: no changes made. Add --apply only after a full offline image backup.
+Internal: /dev/mock0  serial=TEST
+External: /dev/mock1
+Slot A: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+Installed files match verified bundle (not a hardware boot test).
+Files installed and verified. Unmount safely before reboot; physical boot not tested by this script.
+Installed files match verified bundle (not a hardware boot test).
+Restore original configuration on /dev/mock0; remove only the known added kernel if present.
+Original boot files restored. No firmware or RAID structures modified.
+Prepared: /tmp/tmp9kge4mn1/bundle
+Kernel SHA256: e2076c5c8bb040673d57c02ab6bfb6234d806c7e2cd6b36de986867fcec05c00
+WARNING: kernel differs from tested build; hardware boot not validated for this build.
+No USB files or block devices were written.
+Prepared: /tmp/tmpdabsllj0/bundle
+Kernel SHA256: e2076c5c8bb040673d57c02ab6bfb6234d806c7e2cd6b36de986867fcec05c00
+WARNING: kernel differs from tested build; hardware boot not validated for this build.
+No USB files or block devices were written.
