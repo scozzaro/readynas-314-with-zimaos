@@ -4,7 +4,9 @@
 
 Community project for NETGEAR ReadyNAS RN314. This is an independent, unofficial boot bridge, not a NETGEAR or IceWhale product. The main project is [readynas-314-with-zimaos](https://github.com/scozzaro/readynas-314-with-zimaos).
 
-**Status:** the original RN314 boot configuration has been tested on physical hardware. The matching kernel was independently extracted from both installed ZimaOS slots and matched the live internal-USB kernel byte for byte (SHA-256). The generator also reproduced the exact existing 670-byte Syslinux configuration from the owner’s original 522-byte configuration, matching both recorded checksums; private configuration files are not included. This new automation has passed offline unit tests, including a simulated install/restore, but has **not** been run against real USB devices or boot-tested. Review and test with spare media before use. Do not run installation or restoration on a production NAS.
+**Status (6 December 2026):** the manually configured Legacy BIOS boot bridge has been successfully tested on a physical RN314 running ZimaOS 1.8.1. Kernel extraction and bundle generation with Boot Kit v0.1.0 have now also been validated on an Intel Mac running macOS 26, using real partition images and the original Syslinux configuration from that NAS. Both generated boot files match the working RN314 files byte for byte (SHA-256).
+
+**Automation status:** all eight synthetic unit tests passed, including a simulated installation and restoration. The `prepare` and `verify` commands have been successfully exercised with real source files on macOS. The automated Linux `install --apply` and `restore --apply` operations have **not** yet been physically tested. This remains a preview, not a fully validated automated installer. Review and test with spare media before use; do not run installation or restoration on a production NAS.
 
 [Italian documentation](README-IT.md)
 
@@ -18,6 +20,40 @@ Community project for NETGEAR ReadyNAS RN314. This is an independent, unofficial
 The original NETGEAR kernel, initramfs, root archive, Syslinux bootloader, and existing menu entries remain untouched. Only a new kernel file and modified Syslinux configuration are needed. The kit does not include third-party binaries, firmware, the original Syslinux configuration, NAS IDs, private data, or images of either USB.
 
 The official ZimaOS installation normally assumes UEFI: [official installation instructions](https://github.com/IceWhaleTech/ZimaOS). This bridge is not an official supported installation path.
+
+## Validation results — 6 December 2026
+
+The original NETGEAR internal FAT USB remains the boot device for Syslinux. The reference ZimaOS installation was already running successfully from an external USB. To verify that the boot bridge can be reproduced without redistributing any firmware or disk image, the two installed kernel partitions were copied read-only and analyzed on an Intel Mac.
+
+| Verification | Result |
+|---|---|
+| Physical RN314 boot using the manually configured bridge | Passed |
+| Installed ZimaOS version / kernel | 1.8.1 / Linux 6.18.9 |
+| Source kernel partitions | Slot A (`casaos-kernel0`) and slot B (`casaos-kernel1`), each 25,165,824 bytes |
+| Kernel partition filesystem | SquashFS 4.0, LZO compression |
+| Extraction on macOS using LZO-capable `unsquashfs` | Passed |
+| Internal USB kernel, extracted kernel A and extracted kernel B | Identical size (15,159,488 bytes) and SHA-256 |
+| Original Syslinux configuration | 522 bytes |
+| Generated Syslinux configuration | 670 bytes; identical SHA-256 to the running RN314 configuration |
+| Boot Kit `prepare` on macOS (Python 3.12) | Passed with actual source files |
+| Boot Kit `verify` on macOS | Passed: slot A PARTUUID and bundle integrity |
+| Synthetic unit tests | 8/8 passed, including simulated install/restore |
+| Automated physical USB installation and restoration | Not yet tested |
+| Changes to the production NAS during the macOS validation | None |
+
+### Reference checksums
+
+The following hashes record the successful reference validation. The kernel hash is the same for the reference internal USB, the kernel extracted from both external slots, and the newly prepared bundle:
+
+| Reference file | SHA-256 |
+|---|---|
+| `bzImage` (Linux 6.18.9) | `ec254c28067d829da827ac54be223b47534d6b2ac72ad1dea397706830e8eb90` |
+| Original `SYSLINUX.CFG` | `6ae033625af42bc75abfd6ee09ed44d9f5bcaf5d75ed59829e70e1774de292ce` |
+| Generated `SYSLINUX.CFG` | `ab9e07052eafa5963aa7255b554f651288142729e08f6ee3c593929f3a6a6958` |
+
+The configuration checksums are **reference results, not universal expected values**. Each user's original configuration and actual external-system PARTUUID may differ. Never copy a PARTUUID from another NAS or assume that a matching kernel guarantees root filesystem compatibility.
+
+The `unsquashfs` executable included in the tested ZimaOS 1.8.1 build did not support LZO; the Homebrew version on the Mac was able to extract both kernel images successfully. The kit therefore provides a reproducible, offline workflow without installing or replacing software on the production NAS.
 
 ## Requirements and safety
 
@@ -43,7 +79,7 @@ With the original internal USB unmounted, save a full cold image using a trusted
 The following commands assume a working directory on a separate maintenance/backup disk and a confirmed FAT mountpoint:
 
     M=/mnt/rn314-internal
-    EXT=/dev/disk/by-id/<confirmed-installed-ZimaOS-whole-disk>
+    EXT='/dev/disk/by-id/REPLACE_WITH_CONFIRMED_EXTERNAL_USB_DISK_ID'
     sudo python3 bootkit.py backup --mount "$M" --output "$PWD/original-backup"
 
 This copies and verifies the original configuration (and any existing bzImage), saves checksums of the four original NETGEAR marker files, and records the target identity. It makes no writes to the internal USB. The backup directory must not already exist. Keep it private: it contains device identity and original configuration.
@@ -57,15 +93,16 @@ Linux (recommended — detects both slot A partitions on the explicitly selected
       --original-config "$PWD/original-backup/SYSLINUX.CFG" \
       --output "$PWD/prepared"
 
-Alternatively, acquire an image of the **installed** external USB's `casaos-kernel0` partition by a read-only imaging tool. Discover the GPT PARTUUID of `casaos-system0` on **that same disk** (not the filesystem UUID, not the kernel partition UUID). On Mac/Linux, prepare locally:
+Alternatively, acquire an image of the **installed** external USB's `casaos-kernel0` partition by a read-only imaging tool. Discover the GPT PARTUUID of `casaos-system0` on **that same disk** (not the filesystem UUID, not the kernel partition UUID). On Mac/Linux, prepare locally (assign the actual GPT PARTUUID before running):
 
+    ROOT_PARTUUID='REPLACE_WITH_ACTUAL_SYSTEM0_GPT_PARTUUID'
     python3 bootkit.py prepare \
       --kernel-image /path/to/kernel-A.img \
-      --root-partuuid <actual-system0-GPT-PARTUUID> \
+      --root-partuuid "$ROOT_PARTUUID" \
       --original-config /path/to/original/SYSLINUX.CFG \
       --output "$PWD/prepared"
 
-Replace angle-bracketed placeholders before running. On Linux, prefer `prepare-linux` to avoid mistakes. The generator keeps the original file bit-for-bit, converts the generated config to LF line breaks, adds a new `ZimaOS` entry, switches the default from Normal, sets a 10-second timeout and enables the prompt. It preserves all existing boot entries. The kernel is extracted from the SquashFS file with LZO support, not copied from arbitrary offsets on the block device. The reference kernel SHA-256 is:
+Replace all example paths and placeholders with the actual values before running. On Linux, prefer `prepare-linux` to avoid mistakes. The generator keeps the original file bit-for-bit, converts the generated config to LF line breaks, adds a new `ZimaOS` entry, switches the default from Normal, sets a 10-second timeout and enables the prompt. It preserves all existing boot entries. The kernel is extracted from the SquashFS file with LZO support, not copied from arbitrary offsets on the block device. The reference kernel SHA-256 is:
 
     ec254c28067d829da827ac54be223b47534d6b2ac72ad1dea397706830e8eb90
 
@@ -74,6 +111,19 @@ Reference size: 15,159,488 bytes. A different hash is not necessarily corruption
     python3 bootkit.py verify --bundle "$PWD/prepared"
 
 The manifest and checksum list detect mismatches, not authenticity. Use official ZimaOS images and verified backups.
+
+### Reproduce the macOS validation
+
+Use a private working directory containing a verified copy of the kernel A partition image and the **original, unmodified** Syslinux configuration (on an already patched reference NAS, the original is available only if a verified pre-patch backup was preserved). Do not use the running, already patched configuration as the generator's input. Execute the local preparation command above, followed by:
+
+    python3 bootkit.py verify --bundle "$PWD/prepared"
+
+    shasum -a 256 \
+      "$PWD/prepared/SYSLINUX.CFG" \
+      "$PWD/prepared/bzImage"
+
+The successfully tested reference bundle returned `Bundle OK` with the correct slot A PARTUUID and the exact reference hashes listed above. For an already working RN314, compare the generated files against verified read-only copies of that device's installed boot files; do not reinstall merely to demonstrate equality. Only local output files are created during this test. No writes to the NAS, RAID, or either USB are required.
+
 
 ## 3. Install (do not use on an existing patched / production device)
 
