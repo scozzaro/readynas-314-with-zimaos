@@ -169,12 +169,6 @@ Il kernel `6.18.9` espone `hwmon` per `coretemp` (Atom D2701) e `drivetemp` (dis
 ```bash
 modprobe drivetemp
 echo drivetemp > /etc/modules-load.d/drivetemp.conf
-
-
-![ReadyNAS 314 - Hardware Sensors](images/sensori.png)
+```
 
 ![ReadyNAS 314 - Hardware Sensors](images/sensori.png)
-
-<p align="center">
-  <img src="./images/sensori.png" alt="ReadyNAS 314 - Hardware Sensors" width="800">
-</p>
