@@ -339,3 +339,17 @@ Special thanks to the **ZimaOS and IceWhale Technology team**, the original RN31
 - [Homebrew SquashFS package](https://formulae.brew.sh/formula/squashfs)
 
 *Independent community documentation. NETGEAR, ReadyNAS and ZimaOS are names of their respective owners.*
+
+
+
+## Sensori termici (ReadyNAS 314 / ZimaOS)
+
+Il kernel `6.18.9` espone `hwmon` per `coretemp` (Atom D2701) e `drivetemp` (dischi SATA). Non ci sono driver Super I/O (`it87`, `nct6775`, `f71882fg`), quindi gli RPM della ventola non sono leggibili e restano gestiti dal firmware.
+
+### Modulo kernel
+
+```bash
+modprobe drivetemp
+echo drivetemp > /etc/modules-load.d/drivetemp.conf
+
+![ReadyNAS 314 - Hardware Sensors](images/sensori.png)
