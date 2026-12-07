@@ -155,3 +155,12 @@ root@nas:~# echo -n 'logger "Button backup has been pressed"' > /sys/devices/rn3
 root@nas:~# cat /sys/devices/rn314/buttons/backup_cmdline
 logger "Button backup has been pressed"
 ```
+
+
+
+
+modprobe drivetemp
+echo drivetemp > /etc/modules-load.d/drivetemp.conf
+
+
+![ReadyNAS 314 - Hardware Sensors](images/sensori.png)
