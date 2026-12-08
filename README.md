@@ -22,6 +22,7 @@ This fork includes source files, helper scripts, and configuration adapted for *
 # Requirements
 
 ![Netgear Readynas RN314](doc/rn314.jpg)
+<img src="images/netgear-readynas-2ip.png" alt="ReadyNAS 314 - Hardware Sensors" width="50%">
 ![ReadyNAS 314 - Hardware Sensors](images/netgear-readynas-2ip.png)
 
 
